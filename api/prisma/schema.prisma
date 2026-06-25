@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ClientType {
+  COMPANY
+  INDIVIDUAL
+}
+
+enum OpportunityStage {
+  LEAD
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+model Client {
+  id                        String        @id @default(cuid())
+  type                      ClientType
+  email                     String?
+  phone                     String?
+  notes                     String?
+  companyName               String?
+  companyRegistrationNumber String?
+  contactPersonName         String?
+  firstName                 String?
+  lastName                  String?
+  opportunities             Opportunity[]
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
+}
+
+model Opportunity {
+  id                String           @id @default(cuid())
+  clientId          String
+  title             String
+  amount            Decimal          @db.Decimal(12, 2)
+  expectedCloseDate DateTime
+  stage             OpportunityStage
+  lastStageChangeAt DateTime         @default(now())
+  client            Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([stage])
+  @@index([clientId])
+  @@index([expectedCloseDate])
+}
